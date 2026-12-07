@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Defekt-Meldung / Defect Report</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f0f2f5;color:#1a1a2e;line-height:1.5;padding:12px;max-width:800px;margin:0 auto}
+.header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);color:#fff;padding:20px;border-radius:12px;text-align:center;margin-bottom:16px;position:relative}
+.header h1{font-size:20px;font-weight:700;margin-bottom:4px}
+.header p{font-size:12px;opacity:.8}
+.lang-switch{position:absolute;top:12px;right:12px;display:flex;gap:4px}
+.lang-btn{padding:5px 12px;border:2px solid rgba(255,255,255,.3);border-radius:6px;background:transparent;color:#fff;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
+.lang-btn.active{background:#fff;color:#1a1a2e;border-color:#fff}
+.tab-bar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab-btn{flex:1;min-width:80px;text-align:center;padding:10px 8px;background:#fff;border:2px solid #e0e0e0;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px;font-family:inherit;transition:all .2s}
+.tab-btn:hover{border-color:#4361ee;color:#4361ee}
+.tab-btn.active{background:#4361ee;color:#fff;border-color:#4361ee}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:12px;border:1px solid #e8e8e8}
+.card h2{font-size:15px;font-weight:700;margin-bottom:14px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:5px;text-transform:uppercase;letter-spacing:.03em}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 12px;border:2px solid #e0e0e0;border-radius:8px;font-size:15px;font-family:inherit;background:#fafafa}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#4361ee;background:#fff}
+.form-group textarea{resize:vertical;min-height:70px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-primary{background:#4361ee;color:#fff}.btn-primary:hover{background:#3a56d4}
+.btn-success{background:#15803d;color:#fff}
+.btn-danger{background:#dc2626;color:#fff}
+.btn-outline{background:#fff;color:#4361ee;border:2px solid #4361ee}
+.btn-outline:hover{background:#4361ee;color:#fff}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn-camera{background:#e67e22;color:#fff;width:100%;padding:14px;font-size:16px;margin-bottom:10px;justify-content:center}
+.btn-camera:hover{background:#d35400}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:#666;font-weight:600;padding:8px 10px;border-bottom:2px solid #e0e0e0;font-size:11px;text-transform:uppercase}
+td{padding:8px 10px;border-bottom:1px solid #f0f0f0;color:#333}
+tr:hover td{background:#f8f9ff}
+.stats-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.stat-card{flex:1;min-width:80px;background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:14px;text-align:center}
+.stat-card .num{font-size:26px;font-weight:700;font-family:'Courier New',monospace;color:#1a1a2e}
+.stat-card .lbl{font-size:10px;color:#888;text-transform:uppercase;margin-top:4px}
+.empty-state{text-align:center;padding:30px 20px;color:#999}
+.success-msg{background:#d1fae5;color:#065f46;padding:12px 16px;border-radius:8px;font-weight:600;font-size:14px;display:none;margin-bottom:14px}
+.barcode-preview{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;background:#fff;border:2px dashed #ddd;border-radius:10px;margin-top:14px}
+.barcode-label{font-family:'Courier New',monospace;font-size:15px;font-weight:700;letter-spacing:2px}
+.info-box{background:#eff6ff;border-left:4px solid #4361ee;padding:12px 16px;border-radius:0 8px 8px 0;margin-bottom:14px;font-size:13px;color:#1e40af}
+.delete-btn{background:none;border:none;color:#dc2626;cursor:pointer;font-size:15px;padding:4px 6px;border-radius:4px}
+.status-select{padding:4px 6px;border:1px solid #ddd;border-radius:6px;font-size:11px;font-family:inherit;cursor:pointer}
+.scanner-area{background:#1a1a2e;border-radius:10px;padding:16px;text-align:center;color:#fff;margin-bottom:14px}
+.scanner-area p{font-size:12px;opacity:.8;margin-top:8px}
+#cameraView{width:100%;max-width:400px;border-radius:8px;margin:10px auto;display:none;background:#000}
+#cameraContainer{text-align:center}
+.camera-status{color:#e67e22;font-weight:600;font-size:13px;margin-top:8px}
+@media print{body{background:#fff;padding:0}.header,.tab-bar,#page-form,#page-list,.btn,.btn-row,.scanner-area{display:none!important}#page-barcode{display:block!important}.card{border:none;padding:0}.info-box{display:none}}
+@media(max-width:600px){body{padding:8px}.header{padding:16px}.header h1{font-size:18px}.card{padding:16px}.btn{padding:10px 16px;font-size:13px}}
+</style>
+</head>
+<body>
+
+<div class="header">
+<div class="lang-switch">
+<button class="lang-btn active" onclick="setLang('de')">DE</button>
+<button class="lang-btn" onclick="setLang('en')">EN</button>
+</div>
+<h1 id="mainTitle">Defekt-Meldung System</h1>
+<p id="mainSubtitle">Daten werden lokal im Browser gespeichert</p>
+</div>
+
+<div class="tab-bar">
+<button class="tab-btn active" onclick="showTab('form',this)" id="tabForm">Meldung</button>
+<button class="tab-btn" onclick="showTab('list',this)" id="tabList">Liste</button>
+<button class="tab-btn" onclick="showTab('barcode',this)" id="tabBarcode">Barcodes</button>
+</div>
+
+<!-- TAB 1: MELDUNG -->
+<div class="page active" id="page-form">
+<div class="success-msg" id="successMsg"></div>
+<div class="card">
+<h2 id="scanTitle">Kiste scannen</h2>
+<div class="scanner-area">
+<div id="cameraContainer">
+<button class="btn btn-camera" onclick="toggleCamera()" id="btnCamera">📷 Kamera-Scanner starten</button>
+<video id="cameraView" playsinline></video>
+<canvas id="cameraCanvas" style="display:none"></canvas>
+<p class="camera-status" id="cameraStatus"></p>
+</div>
+<p id="scanDesc" style="margin-top:10px">Oder tippe die Kisten-ID manuell ein</p>
+</div>
+<div class="form-group">
+<label id="lblKiste">Kisten-ID</label>
+<input type="text" id="kistenId" placeholder="z.B. DMG-KISTE-001">
+</div>
+</div>
+<div class="card">
+<h2 id="deviceTitle">Geraete-Information</h2>
+<div class="form-group">
+<label id="lblGeraetNr">Geraetenummer / Seriennummer</label>
+<input type="text" id="geraetNr" placeholder="z.B. SC-2024-0042">
+</div>
+<div class="form-group">
+<label id="lblTyp">Geraetetyp</label>
+<select id="geraetTyp">
+<option value="" id="optChoose">-- Bitte waehlen --</option>
+<option value="Scanner">Scanner</option>
+<option value="Fingerscanner" id="optFinger">Fingerscanner</option>
+<option value="Handheld">Handheld-Terminal</option>
+<option value="Drucker" id="optDrucker">Drucker</option>
+<option value="Laptop">Laptop</option>
+<option value="Sonstiges" id="optOther">Sonstiges</option>
+</select>
+</div>
+<div class="form-group">
+<label id="lblProblem">Problem-Beschreibung</label>
+<textarea id="problem" placeholder=""></textarea>
+</div>
+<div class="form-group">
+<label id="lblPrio">Prioritaet</label>
+<select id="prioritaet">
+<option value="Normal">Normal</option>
+<option value="Hoch" id="optHigh">Hoch</option>
+<option value="Dringend" id="optUrgent">Dringend</option>
+</select>
+</div>
+<div class="form-group">
+<label id="lblMelder">Gemeldet von</label>
+<input type="text" id="melder" placeholder="">
+</div>
+<div class="btn-row">
+<button class="btn btn-primary" onclick="meldungSpeichern()" id="btnSave">Meldung speichern</button>
+<button class="btn btn-outline" onclick="formReset()" id="btnClear">Formular leeren</button>
+</div>
+</div>
+</div>
+
+<!-- TAB 2: LISTE -->
+<div class="page" id="page-list">
+<div class="stats-row">
+<div class="stat-card"><div class="num" id="statGesamt">0</div><div class="lbl" id="lblTotal">Gesamt</div></div>
+<div class="stat-card"><div class="num" id="statOffen">0</div><div class="lbl" id="lblOpen">Offen</div></div>
+<div class="stat-card"><div class="num" id="statGesendet">0</div><div class="lbl" id="lblSent">Gesendet</div></div>
+</div>
+<div class="card">
+<h2 id="listTitle">Gemeldete Geraete</h2>
+<div class="btn-row" style="margin-bottom:14px">
+<button class="btn btn-success" onclick="exportCSV()" id="btnExport">CSV Export</button>
+<button class="btn btn-outline" onclick="alleAlsGesendet()" id="btnMarkAll">Alle Gesendet</button>
+<button class="btn btn-danger" onclick="alleLoeschen()" id="btnDeleteAll">Alle loeschen</button>
+</div>
+<div style="overflow-x:auto">
+<table>
+<thead><tr>
+<th id="thDate">Datum</th><th id="thBox">Kiste</th><th id="thDevNr">Nr.</th><th id="thType">Typ</th>
+<th id="thProblem">Problem</th><th id="thPriority">Prio</th><th id="thReporter">Melder</th><th>Status</th><th></th>
+</tr></thead>
+<tbody id="meldungBody"></tbody>
+</table>
+</div>
+<div class="empty-state" id="emptyState"><p id="emptyText">Noch keine Meldungen.</p></div>
+</div>
+</div>
+
+<!-- TAB 3: BARCODES -->
+<div class="page" id="page-barcode">
+<div class="info-box" id="barcodeInfo">Generiere Barcodes und drucke sie aus (Strg+P).</div>
+<div class="card">
+<h2 id="barcodeTitle">Barcode-Generator</h2>
+<div class="form-group"><label id="lblPrefix">Praefix</label><input type="text" id="bcPrefix" value="DMG-KISTE"></div>
+<div class="form-group"><label id="lblCount">Anzahl</label><input type="number" id="bcAnzahl" value="5" min="1" max="50"></div>
+<div class="form-group"><label id="lblStartNr">Startnummer</label><input type="number" id="bcStart" value="1" min="1"></div>
+<div class="btn-row">
+<button class="btn btn-primary" onclick="generateBarcodes()" id="btnGenerate">Generieren</button>
+<button class="btn btn-outline" onclick="window.print()" id="btnPrint">Drucken</button>
+</div>
+<div id="barcodeOutput"></div>
+</div>
+</div>
+
+<script>
+let currentLang='de';let cameraStream=null;let scanning=false;
+
+const T={de:{mainTitle:'Defekt-Meldung System',mainSubtitle:'Daten werden lokal im Browser gespeichert',tabForm:'Meldung',tabList:'Liste',tabBarcode:'Barcodes',scanTitle:'Kiste scannen',scanDesc:'Oder tippe die Kisten-ID manuell ein',btnCamera:'Kamera-Scanner starten',btnCameraStop:'Kamera stoppen',cameraSearching:'Suche Barcode...',lblKiste:'Kisten-ID',phKiste:'z.B. DMG-KISTE-001',deviceTitle:'Geraete-Information',lblGeraetNr:'Geraetenummer / Seriennummer',phGeraetNr:'z.B. SC-2024-0042',lblTyp:'Geraetetyp',optChoose:'-- Bitte waehlen --',optFinger:'Fingerscanner',optDrucker:'Drucker',optOther:'Sonstiges',optHigh:'Hoch',optUrgent:'Dringend',lblProblem:'Problem-Beschreibung',phProblem:'Was ist kaputt? z.B. Display gesprungen, scannt nicht mehr...',lblPrio:'Prioritaet',lblMelder:'Gemeldet von',phMelder:'Dein Name',btnSave:'Meldung speichern',btnClear:'Formular leeren',successMsg:'Geraet erfolgreich gemeldet!',lblTotal:'Gesamt',lblOpen:'Offen',lblSent:'Gesendet',listTitle:'Gemeldete Geraete',btnExport:'CSV Export',btnMarkAll:'Alle Gesendet',btnDeleteAll:'Alle loeschen',thDate:'Datum',thBox:'Kiste',thDevNr:'Nr.',thType:'Typ',thProblem:'Problem',thPriority:'Prio',thReporter:'Melder',emptyText:'Noch keine Meldungen.',barcodeInfo:'Generiere Barcodes und drucke sie aus (Strg+P).',barcodeTitle:'Barcode-Generator',lblPrefix:'Praefix',lblCount:'Anzahl',lblStartNr:'Startnummer',btnGenerate:'Generieren',btnPrint:'Drucken',statusOpen:'Offen',statusSent:'Gesendet',alertRequired:'Bitte fuelle aus:\n- Kisten-ID\n- Geraetenummer\n- Geraetetyp\n- Problem',confirmDelete:'Wirklich loeschen?',confirmMarkAll:'Alle als Gesendet markieren?',confirmDeleteAll:'ALLE loeschen?',alertNoData:'Keine Daten.'},en:{mainTitle:'Defect Report System',mainSubtitle:'Data is stored locally in the browser',tabForm:'Report',tabList:'List',tabBarcode:'Barcodes',scanTitle:'Scan box',scanDesc:'Or type the box ID manually',btnCamera:'Start Camera Scanner',btnCameraStop:'Stop Camera',cameraSearching:'Searching for barcode...',lblKiste:'Box ID',phKiste:'e.g. DMG-BOX-001',deviceTitle:'Device Information',lblGeraetNr:'Device / Serial Number',phGeraetNr:'e.g. SC-2024-0042',lblTyp:'Device Type',optChoose:'-- Please select --',optFinger:'Fingerprint Scanner',optDrucker:'Printer',optOther:'Other',optHigh:'High',optUrgent:'Urgent',lblProblem:'Problem Description',phProblem:'What is broken? e.g. Screen cracked, wont scan...',lblPrio:'Priority',lblMelder:'Reported by',phMelder:'Your name',btnSave:'Save Report',btnClear:'Clear Form',successMsg:'Device reported!',lblTotal:'Total',lblOpen:'Open',lblSent:'Sent',listTitle:'Reported Devices',btnExport:'CSV Export',btnMarkAll:'Mark all Sent',btnDeleteAll:'Delete all',thDate:'Date',thBox:'Box',thDevNr:'No.',thType:'Type',thProblem:'Problem',thPriority:'Prio',thReporter:'Reporter',emptyText:'No reports yet.',barcodeInfo:'Generate barcodes and print them (Ctrl+P).',barcodeTitle:'Barcode Generator',lblPrefix:'Prefix',lblCount:'Count',lblStartNr:'Start Number',btnGenerate:'Generate',btnPrint:'Print',statusOpen:'Open',statusSent:'Sent',alertRequired:'Please fill in:\n- Box ID\n- Device Number\n- Device Type\n- Problem',confirmDelete:'Really delete?',confirmMarkAll:'Mark all as Sent?',confirmDeleteAll:'DELETE ALL?',alertNoData:'No data.'}};
+
+function setLang(l){currentLang=l;document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));document.querySelector('.lang-btn[onclick="setLang(\''+l+'\')"]').classList.add('active');const t=T[l];['mainTitle','mainSubtitle','tabForm','tabList','tabBarcode','scanTitle','scanDesc','lblKiste','deviceTitle','lblGeraetNr','lblTyp','optChoose','optFinger','optDrucker','optOther','optHigh','optUrgent','lblProblem','lblPrio','lblMelder','btnSave','btnClear','lblTotal','lblOpen','lblSent','listTitle','btnExport','btnMarkAll','btnDeleteAll','thDate','thBox','thDevNr','thType','thProblem','thPriority','thReporter','emptyText','barcodeInfo','barcodeTitle','lblPrefix','lblCount','lblStartNr','btnGenerate','btnPrint'].forEach(id=>{const el=document.getElementById(id);if(el&&t[id])el.textContent=t[id]});document.getElementById('kistenId').placeholder=t.phKiste;document.getElementById('geraetNr').placeholder=t.phGeraetNr;document.getElementById('problem').placeholder=t.phProblem;document.getElementById('melder').placeholder=t.phMelder;if(!scanning)document.getElementById('btnCamera').textContent='📷 '+t.btnCamera;updateTable()}
+
+function showTab(n,b){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+n).classList.add('active');b.classList.add('active');if(n==='list')updateTable()}
+
+// === CAMERA SCANNER ===
+async function toggleCamera(){
+const video=document.getElementById('cameraView');
+const status=document.getElementById('cameraStatus');
+const btn=document.getElementById('btnCamera');
+const t=T[currentLang];
+
+if(scanning){stopCamera();return}
+
+try{
+cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});
+video.srcObject=cameraStream;video.style.display='block';video.play();
+scanning=true;btn.textContent='⏹ '+t.btnCameraStop;btn.style.background='#dc2626';
+status.textContent='🔍 '+t.cameraSearching;
+
+if('BarcodeDetector' in window){
+const detector=new BarcodeDetector({formats:['code_128','code_39','ean_13','ean_8','qr_code','upc_a','upc_e','codabar','itf']});
+const scanLoop=async()=>{
+if(!scanning)return;
+try{const barcodes=await detector.detect(video);
+if(barcodes.length>0){document.getElementById('kistenId').value=barcodes[0].rawValue;status.textContent='✅ '+barcodes[0].rawValue;stopCamera();return}}catch(e){}
+requestAnimationFrame(scanLoop)};
+scanLoop();
+}else{status.textContent='⚠️ '+(currentLang==='de'?'Browser unterstuetzt keinen Barcode-Scanner. Bitte ID manuell eingeben.':'Browser does not support barcode scanner. Please enter ID manually.')}
+}catch(e){status.textContent='⚠️ '+(currentLang==='de'?'Kamera-Zugriff verweigert. Bitte erlaube den Kamera-Zugriff.':'Camera access denied. Please allow camera access.')}}
+
+function stopCamera(){
+const video=document.getElementById('cameraView');
+const btn=document.getElementById('btnCamera');
+const t=T[currentLang];
+scanning=false;
+if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}
+video.style.display='none';btn.textContent='📷 '+t.btnCamera;btn.style.background='#e67e22'}
+
+// === DATA ===
+function getData(){try{return JSON.parse(localStorage.getItem('defektMeldungen')||'[]')}catch(e){return[]}}
+function saveData(d){localStorage.setItem('defektMeldungen',JSON.stringify(d))}
+
+function meldungSpeichern(){
+const t=T[currentLang];const k=document.getElementById('kistenId').value.trim();const n=document.getElementById('geraetNr').value.trim();const ty=document.getElementById('geraetTyp').value;const p=document.getElementById('problem').value.trim();const pr=document.getElementById('prioritaet').value;const m=document.getElementById('melder').value.trim();
+if(!k||!n||!ty||!p){alert(t.alertRequired);return}
+const meldung={id:Date.now(),datum:new Date().toLocaleDateString('de-DE')+' '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),kiste:k,geraetNr:n,typ:ty,problem:p,prioritaet:pr,melder:m,status:'Offen'};
+const data=getData();data.unshift(meldung);saveData(data);
+const msg=document.getElementById('successMsg');msg.textContent='✅ '+t.successMsg;msg.style.display='block';setTimeout(()=>{msg.style.display='none'},3000);
+formReset();updateTable()}
+
+function formReset(){document.getElementById('kistenId').value='';document.getElementById('geraetNr').value='';document.getElementById('geraetTyp').value='';document.getElementById('problem').value='';document.getElementById('prioritaet').value='Normal';document.getElementById('melder').value=''}
+
+function statusAendern(id,s){const data=getData();const item=data.find(m=>m.id===id);if(item){item.status=s;saveData(data);updateTable()}}
+function loeschen(id){if(!confirm(T[currentLang].confirmDelete))return;saveData(getData().filter(m=>m.id!==id));updateTable()}
+function alleAlsGesendet(){if(!confirm(T[currentLang].confirmMarkAll))return;const d=getData();d.forEach(m=>{if(m.status==='Offen')m.status='Gesendet'});saveData(d);updateTable()}
+function alleLoeschen(){if(!confirm(T[currentLang].confirmDeleteAll))return;saveData([]);updateTable()}
+
+function updateTable(){
+const t=T[currentLang];const data=getData();const tb=document.getElementById('meldungBody');const em=document.getElementById('emptyState');
+document.getElementById('statGesamt').textContent=data.length;
+document.getElementById('statOffen').textContent=data.filter(m=>m.status==='Offen').length;
+document.getElementById('statGesendet').textContent=data.filter(m=>m.status==='Gesendet').length;
+if(data.length===0){tb.innerHTML='';em.style.display='block';return}em.style.display='none';
+tb.innerHTML=data.map(m=>'<tr><td style="white-space:nowrap;font-size:11px">'+m.datum+'</td><td><strong>'+m.kiste+'</strong></td><td style="font-family:monospace;font-size:11px">'+m.geraetNr+'</td><td>'+m.typ+'</td><td style="max-width:150px;font-size:12px">'+m.problem+'</td><td>'+(m.prioritaet==='Dringend'?'🔴':m.prioritaet==='Hoch'?'🟠':'🟡')+'</td><td>'+m.melder+'</td><td><select class="status-select" onchange="statusAendern('+m.id+',this.value)"><option value="Offen"'+(m.status==='Offen'?' selected':'')+'>'+t.statusOpen+'</option><option value="Gesendet"'+(m.status==='Gesendet'?' selected':'')+'>'+t.statusSent+'</option></select></td><td><button class="delete-btn" onclick="loeschen('+m.id+')">✕</button></td></tr>').join('')}
+
+function exportCSV(){const t=T[currentLang];const data=getData();if(data.length===0){alert(t.alertNoData);return}
+const h='Datum;Kisten-ID;Geraetenummer;Typ;Problem;Prioritaet;Melder;Status\n';
+const rows=data.map(m=>m.datum+';'+m.kiste+';'+m.geraetNr+';'+m.typ+';"'+m.problem+'";'+m.prioritaet+';'+m.melder+';'+m.status).join('\n');
+const blob=new Blob(['\uFEFF'+h+rows],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='defekt-meldungen_'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
+
+function generateBarcodes(){const prefix=document.getElementById('bcPrefix').value.trim()||'DMG-KISTE';const anzahl=parseInt(document.getElementById('bcAnzahl').value)||5;const start=parseInt(document.getElementById('bcStart').value)||1;const output=document.getElementById('barcodeOutput');let html='';for(let i=start;i<start+anzahl;i++){const id=prefix+'-'+String(i).padStart(3,'0');html+='<div class="barcode-preview">'+genSVG(id)+'<div class="barcode-label">'+id+'</div></div>'}output.innerHTML=html}
+
+function genSVG(text){const p=[];p.push(2,1,1,2,3,2);for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);p.push(1+(c%3),1+((c>>2)%2),1+((c>>4)%3),1+((c>>1)%2),1+((c>>3)%2),1+((c>>5)%2))}p.push(2,3,1,1,1,2,1);let x=10;const h=60;let bars='';let black=true;for(const w of p){if(black)bars+='<rect x="'+x+'" y="5" width="'+w+'" height="'+h+'" fill="#1a1a2e"/>';x+=w;black=!black}const tw=x+10;return '<svg viewBox="0 0 '+tw+' '+(h+10)+'" width="'+Math.min(tw*1.5,400)+'" height="'+((h+10)*1.5)+'" xmlns="http://www.w3.org/2000/svg"><rect width="'+tw+'" height="'+(h+10)+'" fill="white"/>'+bars+'</svg>'}
+
+setLang('de');updateTable();
+</script>
+</body>
+</html>
